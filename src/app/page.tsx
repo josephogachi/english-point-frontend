@@ -16,9 +16,11 @@ export default function Home() {
   }
 
   return (
-    <div className="relative min-h-screen bg-white">
+    <div className="relative min-h-screen bg-[#FAFAFA]">
       <Navigation onOpenEnquiry={() => setIsEnquiryOpen(true)} />
+      
       <Hero />
+      
       <SuitesShowcase onSelectSuite={handleOpenEnquiryWithSuite} />
       
       <EnquiryModal
@@ -30,8 +32,14 @@ export default function Home() {
         }}
       />
 
-      <footer className="py-12 bg-[#0a1118] text-white/40 text-center text-[10px] uppercase tracking-[0.25em]">
-        © {new Date().getFullYear()} English Point Residence & Marina. All Rights Reserved.
+      <footer className="py-20 bg-brand-dark text-white text-center flex flex-col items-center justify-center space-y-6">
+        <div className="w-24 h-[1px] bg-white/20 mb-4" />
+        <p className="text-[10px] uppercase tracking-[0.3em] font-medium text-brand-orange">
+          English Point Residence & Marina
+        </p>
+        <p className="text-[9px] uppercase tracking-widest text-white/40">
+          © {new Date().getFullYear()} All Rights Reserved.
+        </p>
       </footer>
     </div>
   )

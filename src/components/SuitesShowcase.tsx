@@ -28,72 +28,72 @@ export function SuitesShowcase({ onSelectSuite }: SuitesShowcaseProps) {
 
   if (isLoading) {
     return (
-      <section className="py-32 text-center">
-        <p className="text-xs uppercase tracking-[0.3em] text-slate-400">Loading Residences...</p>
+      <section className="py-40 flex justify-center items-center bg-[#FAFAFA]">
+        <div className="w-8 h-8 border-t-2 border-brand-orange rounded-full animate-spin" />
       </section>
     )
   }
 
   if (error || !suites) {
     return (
-      <section className="py-32 text-center">
-        <p className="text-xs uppercase tracking-[0.3em] text-red-400">
-          Unable to load residences at this time.
+      <section className="py-40 text-center bg-[#FAFAFA]">
+        <p className="text-xs uppercase tracking-[0.3em] text-red-500">
+          Unable to load inventory. Please try again later.
         </p>
       </section>
     )
   }
 
   return (
-    <section id="residences" className="py-24 bg-white">
-      <div className="max-w-7xl mx-auto px-8 mb-16 text-center">
-        <span className="text-xs uppercase tracking-[0.3em] text-slate-400 block mb-3">
-          Accommodation
+    <section id="residences" className="py-32 bg-[#FAFAFA]">
+      <div className="max-w-7xl mx-auto px-6 md:px-12 mb-24 text-center">
+        <span className="text-[10px] uppercase tracking-[0.4em] text-brand-orange block mb-4 font-medium">
+          The Collection
         </span>
-        <h2 className="text-3xl md:text-5xl font-light tracking-wide text-slate-900">
-          Our Suites & Apartments
+        <h2 className="text-4xl md:text-5xl font-light tracking-wide text-brand-dark">
+          Our Suites & Penthouses
         </h2>
       </div>
 
-      <div className="space-y-24 max-w-7xl mx-auto px-6">
+      <div className="space-y-32 max-w-7xl mx-auto px-6 md:px-12">
         {suites.map((suite, idx) => (
           <div
             key={suite.id}
-            className={`flex flex-col lg:flex-row items-center gap-12 ${
+            className={`flex flex-col lg:flex-row items-center gap-16 ${
               idx % 2 === 1 ? 'lg:flex-row-reverse' : ''
             }`}
           >
             {/* Image Box */}
-            <div className="w-full lg:w-3/5 h-[450px] md:h-[550px] relative overflow-hidden bg-slate-100">
+            <div className="w-full lg:w-3/5 h-[500px] md:h-[650px] relative overflow-hidden bg-slate-200">
               <img
                 src={
                   suite.images?.hero ||
                   'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1200&q=80'
                 }
                 alt={suite.name}
-                className="w-full h-full object-cover transition-transform duration-700 hover:scale-105"
+                className="w-full h-full object-cover transition-transform duration-1000 hover:scale-[1.03]"
               />
             </div>
 
             {/* Content Box */}
-            <div className="w-full lg:w-2/5 flex flex-col items-start space-y-6">
+            <div className="w-full lg:w-2/5 flex flex-col items-start space-y-8">
               <span className="text-[10px] uppercase tracking-[0.3em] text-slate-400">
                 {suite.bedrooms} Bedroom · {suite.type.replace('_', ' ')}
               </span>
-              <h3 className="text-2xl md:text-4xl font-light tracking-wide text-slate-900">
+              <h3 className="text-3xl md:text-4xl font-light tracking-wide text-brand-dark">
                 {suite.name}
               </h3>
               <p className="text-slate-600 text-sm font-light leading-relaxed">
                 {suite.description}
               </p>
               {suite.price_per_night && (
-                <p className="text-xs uppercase tracking-[0.2em] text-slate-900 font-medium">
+                <p className="text-[11px] uppercase tracking-[0.2em] text-brand-dark font-medium">
                   From ${suite.price_per_night} / Night
                 </p>
               )}
               <button
                 onClick={() => onSelectSuite(suite.id)}
-                className="pt-2 text-xs uppercase tracking-[0.25em] text-slate-900 border-b border-slate-900/30 hover:border-slate-900 transition-colors"
+                className="pt-4 text-[11px] uppercase tracking-[0.25em] text-brand-dark border-b border-brand-dark/20 pb-2 hover:border-brand-orange hover:text-brand-orange transition-all duration-300"
               >
                 Request Allocation
               </button>
