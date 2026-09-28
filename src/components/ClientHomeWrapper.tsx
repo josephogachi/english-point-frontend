@@ -7,13 +7,14 @@ import { SuitesShowcase } from '@/components/SuitesShowcase'
 import { EnquiryModal } from '@/components/EnquiryModal'
 
 interface ClientHomeProps {
-  initialHeroData: {
-    title: string;
-    videoUrl: string | null;
+  initialHeroData?: {
+    title?: string;
+    videoUrl?: string | null;
+    siteLogo?: string | null;
   }
 }
 
-export default function ClientHomeWrapper({ initialHeroData }: ClientHomeProps) {
+export default function ClientHomeWrapper({ initialHeroData = {} }: ClientHomeProps) {
   const [isEnquiryOpen, setIsEnquiryOpen] = useState(false)
   const [selectedSuiteId, setSelectedSuiteId] = useState<number | null>(null)
 
@@ -22,12 +23,21 @@ export default function ClientHomeWrapper({ initialHeroData }: ClientHomeProps) 
     setIsEnquiryOpen(true)
   }
 
+  // Safe data extraction with fallbacks
+  const title = initialHeroData?.title || 'Welcome To English Point Residency'
+  const videoUrl = initialHeroData?.videoUrl || null
+  const siteLogo = initialHeroData?.siteLogo || null
+
   return (
     <div className="relative min-h-screen bg-[#FAFAFA]">
-      <Navigation onOpenEnquiry={() => setIsEnquiryOpen(true)} />
+      {/* Pass siteLogo right into your Navigation component */}
+      <Navigation 
+        siteLogo={siteLogo} 
+        onOpenEnquiry={() => setIsEnquiryOpen(true)} 
+      />
       
       {/* Pass dynamic CMS content straight into your Hero */}
-      <Hero title={initialHeroData.title} videoUrl={initialHeroData.videoUrl} />
+      <Hero title={title} videoUrl={videoUrl} />
       
       <SuitesShowcase onSelectSuite={handleOpenEnquiryWithSuite} />
       

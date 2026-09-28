@@ -58,23 +58,23 @@ export function Hero({ title, videoUrl }: HeroProps) {
             className="w-full h-full object-cover scale-105"
           />
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-brand-dark/80 via-black/20 to-brand-dark/40" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-black/30" />
       </div>
 
-      {/* Cinematic Hero Content */}
-      <div className="relative z-10 flex flex-col items-center justify-center h-full text-center px-6 max-w-6xl mx-auto">
+      {/* Cinematic Hero Content Positioned in the Lower Quarter */}
+      <div className="absolute bottom-20 left-6 md:left-16 right-6 z-10 flex flex-col items-start max-w-4xl">
+        <p 
+          ref={subtitleRef}
+          className="mb-3 text-brand-orange text-[10px] sm:text-xs uppercase tracking-[0.4em] font-medium opacity-0"
+        >
+          Mombasa Peninsula &middot; Oceanfront Luxury
+        </p>
         <h1
           ref={titleRef}
-          className="text-white text-3xl sm:text-5xl lg:text-6xl font-serif font-light tracking-[0.15em] leading-tight drop-shadow-2xl opacity-0"
+          className="text-white text-2xl sm:text-4xl lg:text-5xl font-serif font-light tracking-wide leading-tight drop-shadow-2xl opacity-0"
         >
           {title}
         </h1>
-        <p 
-          ref={subtitleRef}
-          className="mt-6 text-brand-orange text-[10px] sm:text-xs uppercase tracking-[0.4em] font-medium opacity-0"
-        >
-          Mombasa Peninsula · Oceanfront Luxury
-        </p>
       </div>
 
       {/* Bottom Scroll Indicator */}

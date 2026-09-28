@@ -10,6 +10,7 @@ interface ClientPageProps {
   heroData: {
     title: string;
     videoUrl: string | null;
+    siteLogo: string | null; // <-- Added
   }
 }
 
@@ -24,9 +25,12 @@ export default function ClientPage({ heroData }: ClientPageProps) {
 
   return (
     <div className="relative min-h-screen bg-[#FAFAFA]">
-      <Navigation onOpenEnquiry={() => setIsEnquiryOpen(true)} />
+      {/* Pass siteLogo into Navigation */}
+      <Navigation 
+        siteLogo={heroData.siteLogo} 
+        onOpenEnquiry={() => setIsEnquiryOpen(true)} 
+      />
       
-      {/* FIXED: Passing the real heroData props here */}
       <Hero title={heroData.title} videoUrl={heroData.videoUrl} />
       
       <SuitesShowcase onSelectSuite={handleOpenEnquiryWithSuite} />

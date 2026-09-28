@@ -6,10 +6,11 @@ import gsap from 'gsap'
 import Image from 'next/image'
 
 interface NavigationProps {
-  onOpenEnquiry: () => void
+  siteLogo?: string | null; // Dynamic logo streamed from Laravel backend
+  onOpenEnquiry: () => void;
 }
 
-export function Navigation({ onOpenEnquiry }: NavigationProps) {
+export function Navigation({ siteLogo, onOpenEnquiry }: NavigationProps) {
   const [isOpen, setIsOpen] = useState(false)
   const overlayRef = useRef<HTMLDivElement>(null)
   const linksRef = useRef<HTMLDivElement>(null)
@@ -40,30 +41,39 @@ export function Navigation({ onOpenEnquiry }: NavigationProps) {
 
   return (
     <>
-      {/* Floating Header */}
-      <header className="fixed top-0 left-0 right-0 z-40 flex items-center justify-between px-6 py-6 md:px-12 mix-blend-difference text-white">
+      {/* Floating Header (Removed blend-difference from wrapper so logo stays true color) */}
+      <header className="fixed top-0 left-0 right-0 z-40 flex items-center justify-between px-6 py-6 md:px-12 text-white">
+        {/* Hamburger with mix-blend-difference applied individually for contrast */}
         <button
           onClick={() => setIsOpen(true)}
-          className="group flex flex-col space-y-1.5 p-2 hover:opacity-80 transition-opacity"
+          className="group flex flex-col space-y-1.5 p-2 hover:opacity-80 transition-opacity mix-blend-difference"
         >
-          {/* Custom Hamburger Icon using Brand Colors on Hover */}
           <span className="w-8 h-[1px] bg-white group-hover:bg-brand-orange transition-colors duration-300" />
           <span className="w-6 h-[1px] bg-white group-hover:bg-brand-orange transition-colors duration-300" />
         </button>
 
-        {/* Floating Brand Mark - Using your logo image */}
+        {/* Floating Brand Mark - Dynamic Admin Logo (Completely clean, true original colors) */}
         <div className="relative w-40 h-12 flex items-center justify-center">
-          <Image 
-            src="/image_b3b638.png" // Ensure this image is in your public/ folder
-            alt="English Point"
-            fill
-            className="object-contain brightness-0 invert" // Forces the orange logo to white for the invisible UI header
-          />
+          {siteLogo ? (
+            <Image 
+              src={siteLogo}
+              alt="English Point"
+              fill
+              sizes="160px"
+              unoptimized={true}
+              className="object-contain" 
+            />
+          ) : (
+            <span className="text-white text-xs uppercase tracking-[0.3em] font-medium">
+              English Point
+            </span>
+          )}
         </div>
 
+        {/* Enquire button with mix-blend-difference applied individually for contrast */}
         <button
           onClick={onOpenEnquiry}
-          className="text-[11px] uppercase tracking-[0.25em] font-medium border-b border-white pb-1 hover:text-brand-orange hover:border-brand-orange transition-colors duration-300"
+          className="text-[11px] uppercase tracking-[0.25em] font-medium border-b border-white pb-1 hover:text-brand-orange hover:border-brand-orange transition-colors duration-300 mix-blend-difference"
         >
           Enquire
         </button>
@@ -83,14 +93,22 @@ export function Navigation({ onOpenEnquiry }: NavigationProps) {
           <span className="group-hover:text-brand-orange transition-colors duration-300">Close</span>
         </button>
 
-        {/* Centered Colored Logo in Overlay */}
-        <div className="absolute top-8 right-8 md:right-12 w-32 h-10 opacity-80">
-           <Image 
-            src="/image_b3b638.png" 
-            alt="English Point"
-            fill
-            className="object-contain" 
-          />
+        {/* Centered Logo in Overlay */}
+        <div className="absolute top-8 right-8 md:right-12 w-32 h-10 opacity-80 flex items-center justify-end">
+           {siteLogo ? (
+             <Image 
+              src={siteLogo} 
+              alt="English Point"
+              fill
+              sizes="128px"
+              unoptimized={true}
+              className="object-contain" 
+            />
+           ) : (
+             <span className="text-white text-[10px] uppercase tracking-[0.2em]">
+               English Point
+             </span>
+           )}
         </div>
 
         {/* Navigation Links */}
