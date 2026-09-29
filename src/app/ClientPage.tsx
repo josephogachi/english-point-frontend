@@ -17,10 +17,15 @@ interface ClientPageProps {
     videoUrl?: string | null;
     siteLogo?: string | null;
     bookingCertUrl?: string | null;
+    // NEW: Backend fields for the additional sections
+    villasBgUrl?: string | null;
+    aboutImageUrl?: string | null;
+    attractionsBgUrl?: string | null;
+    attractions?: Attraction[];
   }
 }
 
-// Temporary backend data until Filament is connected
+// Temporary backend data until Filament is populated
 const tempAttractions: Attraction[] = [
   { id: 1, name: "Fort Jesus", distance: "2.5 km away", image_url: "https://images.unsplash.com/photo-1590523741831-ab7e8b8f9c7f?q=80&w=1000&auto=format&fit=crop", description: "Explore the 16th-century Portuguese fortress, a UNESCO World Heritage site showcasing the rich history of the East African coast." },
   { id: 2, name: "Mombasa Marine Park", distance: "15 mins by boat", image_url: "https://images.unsplash.com/photo-1544551763-46a013bb70d5?q=80&w=1000&auto=format&fit=crop", description: "Dive into crystal-clear waters to experience vibrant coral reefs, sea turtles, and a spectacular array of marine life." },
@@ -53,6 +58,16 @@ export default function ClientPage({ heroData = {} }: ClientPageProps) {
   const videoUrl = heroData?.videoUrl || null
   const siteLogo = heroData?.siteLogo || null
   const bookingCertUrl = heroData?.bookingCertUrl || null
+  
+  // Extracting the new section URLs and arrays
+  const villasBgUrl = heroData?.villasBgUrl || null
+  const aboutImageUrl = heroData?.aboutImageUrl || null
+  const attractionsBgUrl = heroData?.attractionsBgUrl || null
+  
+  // Use uploaded attractions if they exist in the backend, otherwise use fallbacks
+  const activeAttractions = heroData?.attractions && heroData.attractions.length > 0 
+    ? heroData.attractions 
+    : tempAttractions
 
   return (
     <div className="relative min-h-screen bg-[#FAFAFA]">
@@ -63,21 +78,22 @@ export default function ClientPage({ heroData = {} }: ClientPageProps) {
       
       <Hero title={title} videoUrl={videoUrl} />
       <BookingRating certImageUrl={bookingCertUrl} />
-      <ExploreVillas />
-      <AboutBrief />
       
-      {/* NEW: Interactive Attractions Section */}
+      {/* Passing the dynamic backend URLs directly to the components */}
+      <ExploreVillas mediaUrl={villasBgUrl} />
+      <AboutBrief imageUrl={aboutImageUrl} />
+      
+      {/* Passing the background video and dynamic list of attractions */}
       <Attractions 
-        attractions={tempAttractions} 
+        bgVideoUrl={attractionsBgUrl}
+        attractions={activeAttractions} 
         onSelectAttraction={handleOpenAttraction} 
       />
       
-      {/* Assigned ID here so the "Explore More" button in Attractions can smooth-scroll to it */}
       <div id="suites-showcase" className="relative z-10 bg-[#FAFAFA]">
         <SuitesShowcase onSelectSuite={handleOpenEnquiryWithSuite} />
       </div>
       
-      {/* Modals placed safely at the root level */}
       <EnquiryModal
         isOpen={isEnquiryOpen}
         selectedSuiteId={selectedSuiteId}
@@ -92,7 +108,7 @@ export default function ClientPage({ heroData = {} }: ClientPageProps) {
         attraction={selectedAttraction}
         onClose={() => {
           setIsAttractionOpen(false)
-          setTimeout(() => setSelectedAttraction(null), 300) // Clear data after fade out
+          setTimeout(() => setSelectedAttraction(null), 300) 
         }}
       />
 
