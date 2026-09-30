@@ -4,70 +4,96 @@ import { useRef } from 'react'
 import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { Cormorant_Garamond } from 'next/font/google'
+import Link from 'next/link'
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger)
 }
 
-const cormorant = Cormorant_Garamond({ 
-  subsets: ['latin'], 
-  weight: ['300', '400', '500'],
-  display: 'swap',
-})
-
-// We define the Suite interface now so it perfectly matches the database structure later
 export interface Suite {
   id: number;
   name: string;
   description?: string;
   image_url?: string;
-  size?: string;
+  amenities?: string[]; 
+}
+
+// TEMPORARY MOCK DATA (To be replaced by your Filament API data)
+const defaultSuites: Suite[] = [
+  {
+    id: 1,
+    name: "Deluxe Ocean Suite",
+    description: "This exceptional suite features sweeping ocean views, bespoke furnishings, and premium amenities for ultimate relaxation.",
+    image_url: "https://images.unsplash.com/photo-1611892440504-42a792e24d32?q=80&w=2500&auto=format&fit=crop",
+    amenities: ['telephone', 'tv', 'balcony', 'ac', 'wifi']
+  },
+  {
+    id: 2,
+    name: "Standard Marina Twin",
+    description: "This twin room has a beautiful marble floor, contemporary design, and a private terrace overlooking the marina.",
+    image_url: "https://images.unsplash.com/photo-1590490360182-c33d57733427?q=80&w=2500&auto=format&fit=crop",
+    amenities: ['telephone', 'tv', 'balcony', 'ac', 'wifi']
+  }
+]
+
+// Professional SVG Icon Mapper
+const getAmenityIcon = (name: string) => {
+  const iconClass = "w-5 h-5 md:w-6 md:h-6 mb-2 opacity-90 stroke-[1.5]";
+  switch (name.toLowerCase()) {
+    case 'wifi':
+      return (
+        <svg className={iconClass} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M8.288 15.038a5.25 5.25 0 017.424 0M5.106 11.856c3.807-3.808 9.98-3.808 13.788 0M1.924 8.674c5.565-5.565 14.587-5.565 20.152 0M12.53 18.22l-.53.53-.53-.53a.75.75 0 011.06 0z" />
+        </svg>
+      );
+    case 'ac':
+    case 'air conditioning':
+      return (
+        <svg className={iconClass} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 8.25l-1.5-1.5m0 0l-1.5 1.5m1.5-1.5v4.5m-15 4.5l1.5 1.5m0 0l1.5-1.5m-1.5 1.5V13.5m15 4.5l-1.5-1.5m0 0l-1.5 1.5m1.5-1.5V13.5m-15-4.5l1.5-1.5m0 0l1.5 1.5m-1.5-1.5V8.25M12 3v18" />
+        </svg>
+      );
+    case 'tv':
+    case 'television':
+      return (
+        <svg className={iconClass} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M6 20.25h12m-7.5-3v3m3-3v3m-10.125-3h17.25c.621 0 1.125-.504 1.125-1.125V4.875c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125z" />
+        </svg>
+      );
+    case 'balcony':
+      return (
+        <svg className={iconClass} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 21h19.5m-18-18v18m10.5-18v18m6-13.5V21M6.75 6.75h.75m-.75 3h.75m-.75 3h.75m3-6h.75m-.75 3h.75m-.75 3h.75M6.75 21v-3.375c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21" />
+        </svg>
+      );
+    case 'telephone':
+    case 'phone':
+      return (
+        <svg className={iconClass} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-2.896-1.596-5.48-4.18-7.076-7.076l1.293-.97c.362-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z" />
+        </svg>
+      );
+    default:
+      return (
+        <svg className={iconClass} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      );
+  }
 }
 
 interface SuitesShowcaseProps {
   suites?: Suite[];
-  onSelectSuite: (id: number) => void;
+  // Kept optional to prevent breaking ClientPage.tsx, though we now use Next/Link for navigation
+  onSelectSuite?: (id: number) => void;
 }
 
-// Temporary breathtaking fallback data until the API is connected
-const defaultSuites: Suite[] = [
-  {
-    id: 1,
-    name: "The Royal Ocean Penthouse",
-    description: "Panoramic Indian Ocean views featuring a private wrap-around terrace, infinity plunge pool, and bespoke Swahili-inspired furnishings.",
-    image_url: "https://images.unsplash.com/photo-1512918728675-ed5a9ecdebfd?q=80&w=2500&auto=format&fit=crop",
-    size: "3,200 sq ft"
-  },
-  {
-    id: 2,
-    name: "Marina Grand Suite",
-    description: "Overlooking the vibrant marina, this suite offers expansive open-plan living, floor-to-ceiling glass, and a dedicated hosting dining area.",
-    image_url: "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?q=80&w=2500&auto=format&fit=crop",
-    size: "2,400 sq ft"
-  },
-  {
-    id: 3,
-    name: "Coastal Garden Villa",
-    description: "A serene retreat enveloped by lush coastal greenery, featuring a private courtyard, outdoor rainfall shower, and direct boardwalk access.",
-    image_url: "https://images.unsplash.com/photo-1578683010236-d716f9a3f461?q=80&w=2500&auto=format&fit=crop",
-    size: "1,850 sq ft"
-  },
-  {
-    id: 4,
-    name: "Executive Horizon Suite",
-    description: "Designed for the modern traveler, offering seamless smart-home integration, a private study, and sunset views over the Mombasa peninsula.",
-    image_url: "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?q=80&w=2500&auto=format&fit=crop",
-    size: "1,500 sq ft"
-  }
-]
-
 export function SuitesShowcase({ suites = defaultSuites, onSelectSuite }: SuitesShowcaseProps) {
-  const headerRef = useRef<HTMLDivElement>(null)
+  const containerRef = useRef<HTMLDivElement>(null)
   
   useGSAP(() => {
     gsap.fromTo(
-      headerRef.current,
+      containerRef.current,
       { opacity: 0, y: 30 },
       { 
         opacity: 1, 
@@ -75,92 +101,77 @@ export function SuitesShowcase({ suites = defaultSuites, onSelectSuite }: Suites
         duration: 1.2, 
         ease: 'power3.out',
         scrollTrigger: {
-          trigger: headerRef.current,
+          trigger: containerRef.current,
           start: 'top 85%',
-          toggleActions: 'play none none reverse',
         }
       }
     )
   }, [])
 
   return (
-    <section className="relative w-full py-20 md:py-32 bg-[#FAFAFA] overflow-hidden">
+    <section ref={containerRef} className="relative w-full py-20 bg-[#F4F8FA] overflow-hidden opacity-0">
       
-      {/* Section Header */}
-      <div ref={headerRef} className="px-6 md:px-16 mb-12 flex flex-col md:flex-row md:items-end justify-between opacity-0">
-        <div>
-          <div className="flex items-center space-x-3 mb-4">
-            <span className="w-8 h-[1px] bg-brand-orange" />
-            <span className="text-[10px] uppercase tracking-[0.3em] text-brand-orange font-semibold">
-              The Residences
-            </span>
-          </div>
-          <h2 className={`${cormorant.className} text-4xl md:text-6xl text-brand-dark leading-tight`}>
-            Our Signature Suites
-          </h2>
-        </div>
-        
-        {/* Subtle scroll indicator for desktop users */}
-        <div className="hidden md:flex items-center space-x-4 mt-6 md:mt-0 text-gray-400 text-[9px] uppercase tracking-[0.3em]">
-          <span>Scroll to explore</span>
-          <span className="w-16 h-[1px] bg-gray-300" />
-        </div>
+      <div className="text-center mb-12 px-6">
+        <h2 className="text-3xl md:text-5xl font-light text-brand-dark tracking-wide">
+          Accommodation
+        </h2>
       </div>
 
-      {/* 
-        Horizontal Scroll Container 
-        - Uses native CSS snap scrolling for flawless mobile & desktop performance
-        - Custom Tailwind classes hide the ugly default scrollbar
-      */}
-      <div className="flex overflow-x-auto snap-x snap-mandatory gap-6 md:gap-8 px-6 md:px-16 pb-12 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+      <div className="flex overflow-x-auto snap-x snap-mandatory gap-6 md:gap-10 px-6 md:px-16 pb-12 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
         
         {suites.map((suite) => (
           <div 
             key={suite.id}
-            onClick={() => onSelectSuite(suite.id)}
-            // Tall, editorial card aspect ratio
-            className="group relative flex-none w-[85vw] sm:w-[60vw] md:w-[45vw] lg:w-[30vw] h-[60vh] md:h-[75vh] snap-center overflow-hidden cursor-pointer shadow-lg bg-brand-dark"
+            className="group relative flex-none w-[90vw] md:w-[65vw] lg:w-[45vw] h-[60vh] md:h-[65vh] snap-center overflow-hidden bg-brand-dark shadow-xl"
           >
-            {/* Background Image with Slow Zoom on Hover */}
             <img 
-              src={suite.image_url || "https://images.unsplash.com/photo-1540555700478-4be289fbecef"} 
+              src={suite.image_url || "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b"} 
               alt={suite.name}
-              className="w-full h-full object-cover transition-transform duration-[1.5s] ease-out group-hover:scale-110"
+              className="w-full h-full object-cover transition-transform duration-[2s] ease-out group-hover:scale-105"
             />
             
-            {/* Double Gradient Overlay for Text Readability */}
-            <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-transparent z-10" />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent transition-opacity duration-700 group-hover:from-black z-10" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent opacity-80 group-hover:opacity-100 transition-opacity duration-500" />
 
-            {/* Card Content - Slides up gracefully on hover */}
-            <div className="absolute inset-x-0 bottom-0 p-8 md:p-10 z-20 flex flex-col justify-end translate-y-12 md:translate-y-16 transition-transform duration-700 ease-out group-hover:translate-y-0">
+            <div className="absolute inset-0 p-8 md:p-12 flex flex-col justify-end text-white">
               
-              {/* Suite Size/Tag */}
-              <span className="text-brand-orange text-[9px] uppercase tracking-[0.3em] font-medium mb-3">
-                {suite.size || 'Premium Suite'}
-              </span>
-              
-              <h3 className={`${cormorant.className} text-white text-3xl md:text-4xl leading-tight mb-4 drop-shadow-md`}>
-                {suite.name}
-              </h3>
-              
-              {/* Description - Fades in on hover */}
-              <p className="text-white/80 font-light text-sm md:text-base leading-relaxed mb-6 opacity-0 transition-opacity duration-500 delay-100 group-hover:opacity-100 line-clamp-3">
-                {suite.description}
-              </p>
-              
-              {/* Animated Enquire Button */}
-              <div className="flex items-center text-white text-[10px] uppercase tracking-[0.25em] font-medium opacity-0 transition-opacity duration-500 delay-200 group-hover:opacity-100">
-                <span className="mr-4 group-hover:text-brand-orange transition-colors duration-300">Enquire Now</span>
-                <span className="w-8 h-[1px] bg-white group-hover:bg-brand-orange transition-colors duration-300" />
+              <div className="max-w-xl">
+                {/* Reduced heading size so it doesn't overpower the image */}
+                <h3 className="text-2xl md:text-3xl font-light mb-2 drop-shadow-md">
+                  {suite.name}
+                </h3>
+                <p className="text-white/80 font-light text-sm leading-relaxed mb-6 drop-shadow-sm line-clamp-2">
+                  {suite.description}
+                </p>
               </div>
-            </div>
+              
+              {suite.amenities && suite.amenities.length > 0 && (
+                <div className="flex flex-wrap items-center gap-6 md:gap-8 mb-8">
+                  {suite.amenities.map((amenity, idx) => (
+                    <div key={idx} className="flex flex-col items-center justify-center">
+                      {getAmenityIcon(amenity)}
+                      <span className="text-[9px] md:text-[10px] capitalize tracking-wider font-light text-white/80">
+                        {amenity}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+              
+              <div>
+                {/* Replaced generic button with Next.js Link routing to dedicated suite page */}
+                <Link 
+                  href={`/suites/${suite.id}`}
+                  className="inline-block bg-[#A67540] text-white px-8 py-3 text-[10px] md:text-xs font-bold tracking-[0.2em] uppercase hover:bg-[#8c6235] transition-colors duration-300 shadow-lg"
+                >
+                  View Suite
+                </Link>
+              </div>
 
+            </div>
           </div>
         ))}
 
-        {/* Spacer div to ensure the last card can scroll completely into view with proper right-side padding */}
-        <div className="flex-none w-[1px] sm:w-[6vw]" />
+        <div className="flex-none w-[1px] sm:w-[5vw]" />
       </div>
 
     </section>

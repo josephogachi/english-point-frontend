@@ -8,7 +8,7 @@ import { ExploreVillas } from '@/components/ExploreVillas'
 import { AboutBrief } from '@/components/AboutBrief'
 import { Attractions, Attraction } from '@/components/Attractions'
 import { AttractionModal } from '@/components/AttractionModal'
-import { SuitesShowcase } from '@/components/SuitesShowcase'
+import { SuitesShowcase, Suite } from '@/components/SuitesShowcase'
 import { EnquiryModal } from '@/components/EnquiryModal'
 
 interface ClientPageProps {
@@ -17,11 +17,12 @@ interface ClientPageProps {
     videoUrl?: string | null;
     siteLogo?: string | null;
     bookingCertUrl?: string | null;
-    // NEW: Backend fields for the additional sections
     villasBgUrl?: string | null;
     aboutImageUrl?: string | null;
     attractionsBgUrl?: string | null;
     attractions?: Attraction[];
+    // NEW: Added the Suite array type
+    suites?: Suite[]; 
   }
 }
 
@@ -30,16 +31,11 @@ const tempAttractions: Attraction[] = [
   { id: 1, name: "Fort Jesus", distance: "2.5 km away", image_url: "https://images.unsplash.com/photo-1590523741831-ab7e8b8f9c7f?q=80&w=1000&auto=format&fit=crop", description: "Explore the 16th-century Portuguese fortress, a UNESCO World Heritage site showcasing the rich history of the East African coast." },
   { id: 2, name: "Mombasa Marine Park", distance: "15 mins by boat", image_url: "https://images.unsplash.com/photo-1544551763-46a013bb70d5?q=80&w=1000&auto=format&fit=crop", description: "Dive into crystal-clear waters to experience vibrant coral reefs, sea turtles, and a spectacular array of marine life." },
   { id: 3, name: "Old Town Walk", distance: "3.0 km away", image_url: "https://images.unsplash.com/photo-1614531341773-3bff8b7cb3fc?q=80&w=1000&auto=format&fit=crop", description: "Wander through narrow, bustling streets featuring magnificent Swahili architecture and intricately carved wooden doors." },
-  { id: 4, name: "Haller Park", distance: "20 mins drive", image_url: "https://images.unsplash.com/photo-1516026672322-bc52d61a55d5?q=80&w=1000&auto=format&fit=crop", description: "A renowned ecological paradise where transformed limestone quarries now host giraffes, hippos, and giant tortoises." },
-  { id: 5, name: "Tamarind Dhow", distance: "5 mins walk", image_url: "https://images.unsplash.com/photo-1515238152791-8216bfbc61eea?q=80&w=1000&auto=format&fit=crop", description: "Set sail on a traditional Arab sailing boat for a romantic evening of world-class seafood dining and live Swahili music under the stars." }
 ]
 
 export default function ClientPage({ heroData = {} }: ClientPageProps) {
-  // Enquiry Modal States
   const [isEnquiryOpen, setIsEnquiryOpen] = useState(false)
   const [selectedSuiteId, setSelectedSuiteId] = useState<number | null>(null)
-
-  // Attraction Modal States
   const [isAttractionOpen, setIsAttractionOpen] = useState(false)
   const [selectedAttraction, setSelectedAttraction] = useState<Attraction | null>(null)
 
@@ -53,21 +49,23 @@ export default function ClientPage({ heroData = {} }: ClientPageProps) {
     setIsAttractionOpen(true)
   }
 
-  // Safe data extraction
   const title = heroData?.title || 'Welcome To English Point Residency'
   const videoUrl = heroData?.videoUrl || null
   const siteLogo = heroData?.siteLogo || null
   const bookingCertUrl = heroData?.bookingCertUrl || null
   
-  // Extracting the new section URLs and arrays
   const villasBgUrl = heroData?.villasBgUrl || null
   const aboutImageUrl = heroData?.aboutImageUrl || null
   const attractionsBgUrl = heroData?.attractionsBgUrl || null
   
-  // Use uploaded attractions if they exist in the backend, otherwise use fallbacks
   const activeAttractions = heroData?.attractions && heroData.attractions.length > 0 
     ? heroData.attractions 
     : tempAttractions
+
+  // NEW: Check if backend suites exist, otherwise pass undefined to trigger the mock data fallback
+  const activeSuites = heroData?.suites && heroData.suites.length > 0 
+    ? heroData.suites 
+    : undefined
 
   return (
     <div className="relative min-h-screen bg-[#FAFAFA]">
@@ -79,11 +77,9 @@ export default function ClientPage({ heroData = {} }: ClientPageProps) {
       <Hero title={title} videoUrl={videoUrl} />
       <BookingRating certImageUrl={bookingCertUrl} />
       
-      {/* Passing the dynamic backend URLs directly to the components */}
       <ExploreVillas mediaUrl={villasBgUrl} />
       <AboutBrief imageUrl={aboutImageUrl} />
       
-      {/* Passing the background video and dynamic list of attractions */}
       <Attractions 
         bgVideoUrl={attractionsBgUrl}
         attractions={activeAttractions} 
@@ -91,7 +87,11 @@ export default function ClientPage({ heroData = {} }: ClientPageProps) {
       />
       
       <div id="suites-showcase" className="relative z-10 bg-[#FAFAFA]">
-        <SuitesShowcase onSelectSuite={handleOpenEnquiryWithSuite} />
+        {/* Pass the activeSuites data right into the showcase */}
+        <SuitesShowcase 
+          suites={activeSuites} 
+          onSelectSuite={handleOpenEnquiryWithSuite} 
+        />
       </div>
       
       <EnquiryModal
