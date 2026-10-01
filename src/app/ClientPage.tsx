@@ -10,6 +10,7 @@ import { Attractions, Attraction } from '@/components/Attractions'
 import { AttractionModal } from '@/components/AttractionModal'
 import { SuitesShowcase, Suite } from '@/components/SuitesShowcase'
 import { EnquiryModal } from '@/components/EnquiryModal'
+import { Footer } from '@/components/Footer'
 
 interface ClientPageProps {
   heroData?: {
@@ -21,7 +22,6 @@ interface ClientPageProps {
     aboutImageUrl?: string | null;
     attractionsBgUrl?: string | null;
     attractions?: Attraction[];
-    // NEW: Added the Suite array type
     suites?: Suite[]; 
   }
 }
@@ -38,11 +38,6 @@ export default function ClientPage({ heroData = {} }: ClientPageProps) {
   const [selectedSuiteId, setSelectedSuiteId] = useState<number | null>(null)
   const [isAttractionOpen, setIsAttractionOpen] = useState(false)
   const [selectedAttraction, setSelectedAttraction] = useState<Attraction | null>(null)
-
-  const handleOpenEnquiryWithSuite = (suiteId: number) => {
-    setSelectedSuiteId(suiteId)
-    setIsEnquiryOpen(true)
-  }
 
   const handleOpenAttraction = (attraction: Attraction) => {
     setSelectedAttraction(attraction)
@@ -62,7 +57,6 @@ export default function ClientPage({ heroData = {} }: ClientPageProps) {
     ? heroData.attractions 
     : tempAttractions
 
-  // NEW: Check if backend suites exist, otherwise pass undefined to trigger the mock data fallback
   const activeSuites = heroData?.suites && heroData.suites.length > 0 
     ? heroData.suites 
     : undefined
@@ -87,11 +81,7 @@ export default function ClientPage({ heroData = {} }: ClientPageProps) {
       />
       
       <div id="suites-showcase" className="relative z-10 bg-[#FAFAFA]">
-        {/* Pass the activeSuites data right into the showcase */}
-        <SuitesShowcase 
-          suites={activeSuites} 
-          onSelectSuite={handleOpenEnquiryWithSuite} 
-        />
+        <SuitesShowcase suites={activeSuites} />
       </div>
       
       <EnquiryModal
@@ -112,15 +102,7 @@ export default function ClientPage({ heroData = {} }: ClientPageProps) {
         }}
       />
 
-      <footer className="relative z-10 py-20 bg-brand-dark text-white text-center flex flex-col items-center justify-center space-y-6">
-        <div className="w-24 h-[1px] bg-white/20 mb-4" />
-        <p className="text-[10px] uppercase tracking-[0.3em] font-medium text-brand-orange">
-          English Point Residence & Marina
-        </p>
-        <p className="text-[9px] uppercase tracking-widest text-white/40">
-          © {new Date().getFullYear()} All Rights Reserved.
-        </p>
-      </footer>
+      <Footer />
     </div>
   )
 }
